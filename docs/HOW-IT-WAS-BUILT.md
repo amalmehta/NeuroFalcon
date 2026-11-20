@@ -6,7 +6,7 @@ Neuro_falcon decodes a monkey's finger velocity from motor-cortex spike counts o
 ## Build history
 
 ```mermaid
-flowchart LR
+flowchart TD
     idea["Idea: 3-day FALCON plan, nothing built yet"]
     d1["Decisions: plumbing + stubs, start now, local git only, data into ./data"]
     m1["Day 1 plumbing, 2026-10-08"]
