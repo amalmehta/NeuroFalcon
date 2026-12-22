@@ -11,3 +11,7 @@ preds_*.pkl
 
 # Private: the original brief
 Neuro_falcon.md
+
+# Build notes, kept local
+/CLAUDE.md
+/Shortcuts.md
