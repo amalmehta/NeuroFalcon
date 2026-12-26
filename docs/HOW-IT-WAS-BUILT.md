@@ -71,8 +71,8 @@ flowchart TD
 | Recalibration curve | `neurofalcon/recalibration.py` | For each seed, held-out day, budget and method, adapts the GRU and scores the day's held-back half. |
 | Ablation table | `neurofalcon/ablation.py` | Turns `results/recalibration.json` into `results/Ablation.md`. |
 | Submission builder | `neurofalcon/submission.py` | Builds `submission/decoder.pt`: a default network plus one recalibrated network per held-out day. |
-| Runfile and Docker image | `submission/decode.py`, `submission/Dockerfile` | Loads `decoder.pt` and runs `FalconEvaluator.evaluate`, locally or inside the EvalAI image. |
-| Tests | `tests/test_*.py` | 18 tests: data presence and shapes, lag causality, streaming matches batch, per-day network choice, budget and test-half separation. |
+| Runfile and Docker image | `submission/decode.py`, `submission/Dockerfile` | Loads `decoder-daynorm.pt` and runs `FalconEvaluator.evaluate`, locally or inside the EvalAI image. |
+| Tests | `tests/test_*.py` | 21 tests: data presence and shapes, lag causality, streaming matches batch, per-day network choice, budget and test-half separation. |
 
 ## Concepts
 

@@ -74,16 +74,38 @@ scoring.minival(my_decoder)                                     # official local
 
 ## Leaderboard submission
 
-1. Build the model file. It contains one network per held-out day, recalibrated on that day's calibration data:
+The decoder is five GRUs averaged, trained to expect a new day ([daynorm.py](../neurofalcon/daynorm.py)). It uses no labels from the new day, only the mean and spread of each channel.
+
+**Build and check it here**
+
+1. Train the five networks (about 5 minutes each), then build the model file:
    ```bash
-   .venv/bin/python -m neurofalcon.submission --method renorm
+   for s in 0 1 2 3 4; do .venv/bin/python -m neurofalcon.daynorm train --seed $s; done
+   .venv/bin/python -m neurofalcon.daynorm build
    ```
-2. Check it locally through the harness, outside Docker:
+2. Build the image. Docker must be running. It comes to 1.7 GB:
    ```bash
-   EVAL_DATA_PATH=data .venv/bin/python submission/decode.py --evaluation local --phase minival
+   docker build --platform linux/amd64 -f submission/Dockerfile.slim -t neurofalcon-m2 .
    ```
-3. Build and push the image. This needs Docker running and about 10 GB free, for the PyTorch base image:
+3. Run it on the practice files with the network off, as the benchmark does:
    ```bash
-   docker build -f submission/Dockerfile -t neurofalcon-m2 .
+   docker run --rm --network none -v "$PWD/data:/dataset/evaluation_data:ro" -e EVALUATION_LOC=local -e PHASE=minival neurofalcon-m2
    ```
-   Then follow the EvalAI challenge page's "Submit" tab (`evalai push neurofalcon-m2:latest --phase <phase-name>`), using your own account.
+
+**Submit it, from your own account**
+
+4. Make an account at [eval.ai](https://eval.ai), open the [FALCON challenge](https://eval.ai/web/challenges/challenge-page/2319/overview), create a team and join.
+5. Install EvalAI's command line tool in its own environment, and give it the token from your EvalAI profile page:
+   ```bash
+   python3 -m venv ~/.evalai-venv && ~/.evalai-venv/bin/pip install evalai
+   ~/.evalai-venv/bin/evalai set_token <your token>
+   ```
+6. Practice phase first (10 a day, 50 in all). `--private` keeps it off the leaderboard:
+   ```bash
+   ~/.evalai-venv/bin/evalai push neurofalcon-m2:latest --phase few-shot-minival-2319 --private
+   ```
+7. If that finishes with a score, send the real one (6 a day, 100 in all):
+   ```bash
+   ~/.evalai-venv/bin/evalai push neurofalcon-m2:latest --phase few-shot-test-2319 --private
+   ```
+   Make it public from "My submissions" when you like the number.

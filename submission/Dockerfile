@@ -16,7 +16,8 @@ ENV EVALUATION_LOC remote
 ADD ./neurofalcon/__init__.py neurofalcon/__init__.py
 ADD ./neurofalcon/sessions.py neurofalcon/sessions.py
 ADD ./neurofalcon/gru.py neurofalcon/gru.py
-ADD ./submission/decoder.pt data/decoder.pt
+ADD ./neurofalcon/daynorm.py neurofalcon/daynorm.py
+ADD ./submission/decoder-daynorm.pt data/decoder.pt
 ADD ./submission/decode.py decode.py
 
 ENV SPLIT "m2"

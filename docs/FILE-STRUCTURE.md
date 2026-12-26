@@ -13,21 +13,26 @@ Neuro_falcon/
 │   ├── gru.py                day 2: GRU model, training, streaming decoder, save/load
 │   ├── recalibration.py      day 2: recalibration curve (budgets × adaptation methods)
 │   ├── ablation.py           day 3: ablation table from the recalibration results
-│   └── submission.py         builds submission/decoder.pt (one network per held-out day)
+│   ├── daynorm.py            leaderboard decoder: five GRUs trained to expect a new day
+│   └── submission.py         builds submission/decoder.pt, the earlier one (one network per held-out day)
 ├── tests/
 │   ├── test_wiener.py        lag matrix, causality, streaming == batch, recovers a known map
 │   ├── test_gru.py           streaming == batch, reset, per-day network choice, save/load
 │   ├── test_recalibration.py adaptation/test split is disjoint, budgets, day grouping
 │   └── test_data.py          slim files present, self-contained, load correctly
 ├── models/
-│   └── GRU held-in seed {0..4}.pt    pretrained GRUs (93 KB each)
+│   ├── GRU held-in seed {0..4}.pt    pretrained GRUs (93 KB each)
+│   └── DayNet held-in seed {0..4}.pt    daynorm.py networks (267 KB each)
 ├── submission/
 │   ├── Dockerfile            EvalAI image (follows the harness template)
 │   ├── decode.py             runfile the image executes
+│   ├── Dockerfile.slim       the image to submit, 1.7 GB
+│   ├── decoder-daynorm.pt    built by neurofalcon.daynorm; what decode.py runs
 │   └── decoder.pt            built by neurofalcon.submission
 ├── results/
 │   ├── baseline.json         day 1: Wiener filter numbers
 │   ├── Zero-Shot Wiener by Day.png
+│   ├── daynorm.json          daynorm.py numbers, per seed and averaged
 │   ├── gru.json              day 2: GRU numbers, per seed
 │   ├── recalibration.json    day 2: every (seed, day, method, budget) R²
 │   ├── Recalibration Curve.png       README chart

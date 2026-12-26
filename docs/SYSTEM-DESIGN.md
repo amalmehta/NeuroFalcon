@@ -20,7 +20,7 @@ flowchart TD
         SC[scoring.py<br/>harness predict_files + R²]
         SUB[submission.py<br/>per-day networks]
         RES[(results/)]
-        IMG[submission/<br/>Dockerfile, decode.py, decoder.pt]
+        IMG[submission/<br/>Dockerfile.slim, decode.py, decoder-daynorm.pt]
     end
     DANDI --> DL --> DATA --> SES
     SES --> WF & GRU
@@ -43,7 +43,8 @@ flowchart TD
 | `recalibration.py` | For each held-out day, adapts the pretrained GRUs with each method on each budget and scores the day's held-back bins. Checkpoints after every result and resumes from saved ones. Writes the JSON and the chart. |
 | `ablation.py` | Turns the recalibration summary into the table in `results/Ablation.md`. |
 | `submission.py` | Builds `submission/decoder.pt`: the seed-0 GRU as `default`, plus one network per held-out day, recalibrated (renorm by default) on all of that day's calibration data. |
-| `submission/` | EvalAI image (`Dockerfile`, following the harness template) and the runfile `decode.py`. |
+| `daynorm.py` | The leaderboard decoder: five 128-unit GRUs averaged. Trained with each day z-scored on its own and a random 20% of channels silenced; a new day needs only its own mean and spread, no labels. |
+| `submission/` | EvalAI image (`Dockerfile.slim`; `Dockerfile` follows the harness template) and the runfile `decode.py`. |
 
 ## Main flows
 
@@ -52,12 +53,12 @@ flowchart TD
 3. **GRU** (`neurofalcon.gru`): pretrain 5 seeds → save to `models/` → the same two scores → `results/gru.json`.
 4. **Recalibration** (`neurofalcon.recalibration`): for each seed, day, budget (2.5/5/10/20 s) and method → adapt on the first-half pool → R² on the second halves → `results/recalibration.json` and the chart.
 5. **Ablation** (`neurofalcon.ablation`): summary → `results/Ablation.md`.
-6. **Submission** (`neurofalcon.submission`, then `submission/decode.py`): per-day networks → harness `evaluate` locally (minival) or remotely (test) inside the image.
+6. **Submission** (`neurofalcon.daynorm`, then `submission/decode.py`): five averaged networks → harness `evaluate` locally (minival) or remotely (test) inside the image.
 
 ## Where data lives
 
 - `data/000953/…` holds the slim NWB files (git-ignored). The layout mirrors DANDI's, so the harness finds minival through its own `DANDI_FOLDER_MAP`.
-- `models/` holds the pretrained GRUs (93 KB each) and `submission/decoder.pt` holds the per-day networks. Both are committed, so the results reproduce without retraining.
+- `models/` holds the pretrained GRUs (93 KB each) and `submission/` holds the packaged decoders. All are committed, so the results reproduce without retraining.
 - `results/*.json`, `*.png` and `Ablation.md` are committed. `results/harness/*.pkl` holds the payloads the harness writes during `evaluate` (git-ignored).
 
 ## Key decisions and trade-offs

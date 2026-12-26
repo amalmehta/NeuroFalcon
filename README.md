@@ -10,8 +10,9 @@ A finger-velocity decoder study on the [FALCON](https://snel-repo.github.io/falc
 |---|---|---|---|
 | Wiener filter, 10 bins | 0.13 | 0.01 | n/a (refit: 0.13) |
 | GRU, 64 units (5 seeds) | 0.33 ± 0.05 | 0.16 ± 0.02 | 0.31 ± 0.01 |
+| Five larger GRUs averaged, trained to expect a new day | 0.34 | not run | **0.41** |
 
-Zero-shot here is scored on whole runs through the harness; the renorm column is scored on each run's held-back second half (zero-shot on those same bins: 0.18). [One-page writeup](docs/Writeup.md) · [full ablation table](results/Ablation.md).
+Zero-shot here is scored on whole runs through the harness; the renorm column is scored on each run's held-back second half (zero-shot on those same bins: 0.18). In the last row, one network alone scores 0.39 ± 0.01; no leaderboard score yet. [One-page writeup](docs/Writeup.md) · [full ablation table](results/Ablation.md).
 
 ```mermaid
 flowchart LR

@@ -1,0 +1,27 @@
+# Small CPU image for FALCON M2 on EvalAI, 1.7 GB.
+#   docker build -f submission/Dockerfile.slim -t neurofalcon-m2 .
+# Same variables and command as the harness's decoder_demos/template.Dockerfile.
+FROM python:3.11-slim
+
+RUN pip install --no-cache-dir torch==2.2.2 --index-url https://download.pytorch.org/whl/cpu \
+ && pip install --no-cache-dir "numpy<2" falcon-challenge==1.0.2
+
+ENV PREDICTION_PATH "/submission/submission.csv"
+ENV PREDICTION_PATH_LOCAL "/tmp/submission.pkl"
+ENV GT_PATH "/tmp/ground_truth.pkl"
+ENV EVALUATION_LOC remote
+
+ADD ./neurofalcon/__init__.py neurofalcon/__init__.py
+ADD ./neurofalcon/sessions.py neurofalcon/sessions.py
+ADD ./neurofalcon/gru.py neurofalcon/gru.py
+ADD ./neurofalcon/daynorm.py neurofalcon/daynorm.py
+ADD ./submission/decoder-daynorm.pt data/decoder.pt
+ADD ./submission/decode.py decode.py
+
+ENV SPLIT "m2"
+ENV PHASE "test"
+ENV BATCH_SIZE 1
+ENV EVAL_DATA_PATH "/dataset/evaluation_data"
+
+CMD ["/bin/bash", "-c", \
+    "python decode.py --evaluation $EVALUATION_LOC --model-path data/decoder.pt --split $SPLIT --phase $PHASE --batch-size $BATCH_SIZE"]
