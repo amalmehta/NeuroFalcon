@@ -109,3 +109,11 @@ The decoder is five GRUs averaged, trained to expect a new day ([daynorm.py](../
    ~/.evalai-venv/bin/evalai push neurofalcon-m2:latest --phase few-shot-test-2319 --private
    ```
    Make it public from "My submissions" when you like the number.
+
+## Why the late days stay hard
+
+```bash
+.venv/bin/python -m neurofalcon.late_days --run     # results/late-days.json
+```
+
+Five possible causes, each with a prediction registered first; two of the five were right. Less movement explains 13% of the drop and lost channels 20%. Tuning and within-day signal don't differ between early and late days. Retraining the input layer with half a day of labels (25 to 53 s) recovers 60% of the late days' loss, but helps the early days too: R² goes from 0.41 to 0.49, and the gap from 0.18 to 0.12.

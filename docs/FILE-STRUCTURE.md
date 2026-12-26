@@ -14,11 +14,13 @@ Neuro_falcon/
 │   ├── recalibration.py      day 2: recalibration curve (budgets × adaptation methods)
 │   ├── ablation.py           day 3: ablation table from the recalibration results
 │   ├── daynorm.py            leaderboard decoder: five GRUs trained to expect a new day
+│   ├── late_days.py          why the last two days stay hard: five causes, predictions registered first
 │   └── submission.py         builds submission/decoder.pt, the earlier one (one network per held-out day)
 ├── tests/
 │   ├── test_wiener.py        lag matrix, causality, streaming == batch, recovers a known map
 │   ├── test_gru.py           streaming == batch, reset, per-day network choice, save/load
 │   ├── test_recalibration.py adaptation/test split is disjoint, budgets, day grouping
+│   ├── test_late_days.py     the five tests, on made-up data
 │   └── test_data.py          slim files present, self-contained, load correctly
 ├── models/
 │   ├── GRU held-in seed {0..4}.pt    pretrained GRUs (93 KB each)
@@ -33,6 +35,7 @@ Neuro_falcon/
 │   ├── baseline.json         day 1: Wiener filter numbers
 │   ├── Zero-Shot Wiener by Day.png
 │   ├── daynorm.json          daynorm.py numbers, per seed and averaged
+│   ├── late-days.json        late_days.py numbers
 │   ├── gru.json              day 2: GRU numbers, per seed
 │   ├── recalibration.json    day 2: every (seed, day, method, budget) R²
 │   ├── Recalibration Curve.png       README chart
